@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audio Converter UI</title>
+    <style>
+      :root {
+        --bg: #050816;
+        --bg-alt: #0b1020;
+        --card: #111827;
+        --accent: #6366f1;
+        --accent-soft: rgba(99, 102, 241, 0.15);
+        --accent-strong: rgba(129, 140, 248, 0.4);
+        --text: #f9fafb;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --danger: #f97373;
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --shadow-soft: 0 22px 45px rgba(15, 23, 42, 0.65);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          "Inter", sans-serif;
+        background: radial-gradient(circle at top, #111827 0, #020617 42%, #020617 100%);
+        color: var(--text);
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .shell {
+        position: relative;
+        width: 100%;
+        max-width: 900px;
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+        border-radius: 24px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        overflow: hidden;
+      }
+
+      .shell::before {
+        content: "";
+        position: absolute;
+        inset: -120px;
+        background:
+          radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+          radial-gradient(circle at 100% 0%, rgba(129, 140, 248, 0.13), transparent 55%),
+          radial-gradient(circle at 50% 100%, rgba(244, 114, 182, 0.07), transparent 55%);
+        opacity: 0.9;
+        pointer-events: none;
+      }
+
+      .shell-inner {
+        position: relative;
+        z-index: 1;
+        padding: 22px 22px 20px;
+        backdrop-filter: blur(18px);
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        background: linear-gradient(to right, rgba(59, 130, 246, 0.18), rgba(236, 72, 153, 0.25));
+        color: #e5e7eb;
+        border: 1px solid rgba(148, 163, 184, 0.55);
+      }
+
+      .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.3);
+      }
+
+      .title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .title {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .title span.accent {
+        font-weight: 700;
+        color: #a5b4fc;
+      }
+
+      .subtitle {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .header-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .tag {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      @media (max-width: 800px) {
+        .shell-inner {
+          padding: 18px 16px 16px;
+        }
+
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        body {
+          align-items: stretch;
+        }
+
+        .shell {
+          max-width: 100%;
+        }
+      }
+
+      .card {
+        border-radius: var(--radius-lg);
+        background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        padding: 14px 14px 12px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.7);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .card-title {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9ca3af;
+      }
+
+      .card-subtitle {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .chip-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        padding: 3px 8px;
+        font-size: 11px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: #e5e7eb;
+      }
+
+      .dropzone {
+        margin-top: 10px;
+        border-radius: var(--radius-md);
+        border: 1px dashed rgba(148, 163, 184, 0.5);
+        background: radial-gradient(circle at 0 0, rgba(37, 99, 235, 0.3), transparent 55%),
+          radial-gradient(circle at 100% 100%, rgba(244, 114, 182, 0.16), transparent 52%),
+          rgba(17, 24, 39, 0.86);
+        padding: 16px 14px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-align: center;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease,
+          background 0.2s ease;
+      }
+
+      .dropzone.drag-over {
+        border-color: #a5b4fc;
+        box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.5), 0 0 40px rgba(129, 140, 248, 0.35);
+        transform: translateY(-1px);
+      }
+
+      .drop-main-label {
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .drop-main-label span {
+        color: #a5b4fc;
+      }
+
+      .drop-subtext {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .drop-hint {
+        font-size: 11px;
+        color: #e5e7eb;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .hidden-input {
+        display: none;
+      }
+
+      .options-grid {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      @media (max-width: 640px) {
+        .options-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: #9ca3af;
+      }
+
+      .select,
+      .checkbox-row {
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.55);
+        color: #e5e7eb;
+        font-size: 12px;
+        padding: 6px 10px;
+        outline: none;
+      }
+
+      .select {
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, #9ca3af 50%),
+          linear-gradient(135deg, #9ca3af 50%, transparent 50%);
+        background-position: calc(100% - 12px) 9px, calc(100% - 7px) 9px;
+        background-size: 5px 5px, 5px 5px;
+        background-repeat: no-repeat;
+        padding-right: 22px;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+
+      .checkbox-row input {
+        accent-color: var(--accent);
+      }
+
+      .footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .status-text {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .primary-button {
+        position: relative;
+        border: none;
+        cursor: pointer;
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #f9fafb;
+        background: radial-gradient(circle at 0 0, rgba(59, 130, 246, 0.4), transparent 60%),
+          linear-gradient(135deg, #6366f1, #ec4899);
+        box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.6),
+          0 18px 35px rgba(79, 70, 229, 0.7);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease,
+          opacity 0.12s ease;
+      }
+
+      .primary-button span.dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #bbf7d0;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.5);
+      }
+
+      .primary-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.5);
+      }
+
+      .primary-button:not(:disabled):hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+        box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7),
+          0 24px 45px rgba(79, 70, 229, 0.9);
+      }
+
+      .primary-button:not(:disabled):active {
+        transform: translateY(1px);
+        box-shadow: 0 10px 25px rgba(30, 64, 175, 0.9);
+      }
+
+      .secondary-text {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .secondary-text span {
+        color: #e5e7eb;
+      }
+
+      .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-card {
+        border-radius: var(--radius-lg);
+        background: radial-gradient(circle at 0 0, rgba(99, 102, 241, 0.32), transparent 54%),
+          radial-gradient(circle at 100% 0, rgba(236, 72, 153, 0.4), transparent 55%),
+          rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(129, 140, 248, 0.7);
+        padding: 12px 14px 12px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+      }
+
+      .preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .preview-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: #e5e7eb;
+      }
+
+      .status-pill {
+        padding: 3px 8px;
+        font-size: 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(191, 219, 254, 0.7);
+        background: rgba(15, 23, 42, 0.9);
+        color: #bfdbfe;
+      }
+
+      .progress-shell {
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        padding: 4px;
+        margin-bottom: 6px;
+      }
+
+      .progress-track {
+        position: relative;
+        width: 100%;
+        height: 9px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 0 0, rgba(251, 113, 133, 0.4), transparent 55%),
+          radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.4), transparent 55%),
+          rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        position: absolute;
+        inset: 0;
+        width: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #6366f1, #22d3ee, #f472b6);
+        box-shadow: 0 0 18px rgba(129, 140, 248, 0.7);
+        transform-origin: left center;
+        transition: width 0.12s ease-out;
+      }
+
+      .progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .progress-meta strong {
+        color: #e5e7eb;
+        font-weight: 500;
+      }
+
+      .audio-shell {
+        margin-top: 8px;
+        padding: 9px 10px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      audio {
+        width: 100%;
+      }
+
+      .download-link {
+        font-size: 12px;
+        color: #bfdbfe;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .download-link:hover {
+        text-decoration: underline;
+      }
+
+      .meta-note {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .activity-card {
+        border-radius: var(--radius-lg);
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px dashed rgba(148, 163, 184, 0.4);
+        padding: 10px 12px 9px;
+      }
+
+      .activity-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+
+      .activity-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+      }
+
+      .activity-badge {
+        padding: 2px 7px;
+        font-size: 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        color: #e5e7eb;
+      }
+
+      .activity-row {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .activity-row strong {
+        color: #e5e7eb;
+        font-weight: 500;
+      }
+
+      .error-text {
+        margin-top: 6px;
+        font-size: 11px;
+        color: var(--danger);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="shell-inner">
+        <div class="header">
+          <div class="header-left">
+            <div class="badge-pill">
+              <span class="badge-dot"></span>
+              <span>Audio Converter</span>
+            </div>
+            <div class="title-block">
+              <div class="title">
+                Browser → <span class="accent">WAV</span>
+                <span style="font-size: 11px; font-weight: 400; color: #9ca3af">
+                  realtime preview
+                </span>
+              </div>
+              <div class="subtitle">
+                Upload .m4a, choose quality, watch progress, preview &amp; download the WAV.
+              </div>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="tag">Phase 3 · SPA UI</div>
+            <div class="secondary-text">
+              Batch &amp; CLI available via <span>/api/convert/batch</span> &amp; scripts.
+            </div>
+          </div>
+        </div>
+
+        <div class="layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Single file convert</div>
+                <div class="card-subtitle">Drag &amp; drop .m4a or pick from your device</div>
+              </div>
+              <div class="chip-row">
+                <div class="chip">.m4a → WAV (PCM16)</div>
+                <div class="chip">FastAPI backend</div>
+              </div>
+            </div>
+
+            <div
+              id="dropzone"
+              class="dropzone"
+            >
+              <div class="drop-main-label">
+                Drop your <span>.m4a</span> file here
+              </div>
+              <div class="drop-subtext">or click to browse from disk</div>
+              <div class="drop-hint">Upload dari browser → progress → preview → download</div>
+              <input
+                id="fileInput"
+                class="hidden-input"
+                type="file"
+                accept=".m4a,audio/mp4,audio/m4a,audio/aac"
+              />
+            </div>
+
+            <div class="options-grid">
+              <div class="field">
+                <div class="label">Sample rate</div>
+                <select
+                  id="sampleRate"
+                  class="select"
+                >
+                  <option value="16000">16 kHz · voice</option>
+                  <option value="22050">22.05 kHz</option>
+                  <option value="44100" selected>44.1 kHz · CD</option>
+                  <option value="48000">48 kHz</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">Channels</div>
+                <select
+                  id="channels"
+                  class="select"
+                >
+                  <option value="mono">Mono</option>
+                  <option value="stereo" selected>Stereo</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">Loudness</div>
+                <label class="checkbox-row">
+                  <input
+                    id="normalize"
+                    type="checkbox"
+                  />
+                  <span>Normalize level</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="footer-row">
+              <div>
+                <div
+                  id="selectedFileText"
+                  class="status-text"
+                >
+                  No file selected yet.
+                </div>
+                <div class="secondary-text">
+                  Max <span>50 MB</span>. Only <span>.m4a</span> is accepted.
+                </div>
+              </div>
+              <button
+                id="convertButton"
+                class="primary-button"
+                disabled
+              >
+                <span class="dot"></span>
+                <span>Convert to WAV</span>
+              </button>
+            </div>
+
+            <div
+              id="errorText"
+              class="error-text hidden"
+            ></div>
+          </div>
+
+          <div class="right-panel">
+            <div class="preview-card">
+              <div class="preview-header">
+                <div class="preview-title">Progress &amp; preview</div>
+                <div
+                  id="statusPill"
+                  class="status-pill"
+                >
+                  Idle · ready to convert
+                </div>
+              </div>
+
+              <div class="progress-shell">
+                <div class="progress-track">
+                  <div
+                    id="progressBar"
+                    class="progress-bar"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="progress-meta">
+                <span id="progressLabel">Waiting for upload…</span>
+                <span><strong id="progressPercent">0%</strong></span>
+              </div>
+
+              <div
+                id="audioSection"
+                class="audio-shell hidden"
+              >
+                <audio
+                  id="audioPlayer"
+                  controls
+                ></audio>
+                <a
+                  id="downloadLink"
+                  class="download-link"
+                  href="#"
+                  download
+                >
+                  <span>⬇ Download converted WAV</span>
+                </a>
+                <div
+                  id="metaNote"
+                  class="meta-note"
+                ></div>
+              </div>
+            </div>
+
+            <div class="activity-card">
+              <div class="activity-header">
+                <div class="activity-title">Notes</div>
+                <div class="activity-badge">Batch mode</div>
+              </div>
+              <div class="activity-row">
+                Use <strong>POST /api/convert/batch</strong> to convert multiple files from a
+                ZIP or multi-upload, or run the <strong>scripts/convert_folder.py</strong> CLI
+                to process a local folder.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const apiBase = "";
+
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      const sampleRateEl = document.getElementById("sampleRate");
+      const channelsEl = document.getElementById("channels");
+      const normalizeEl = document.getElementById("normalize");
+      const convertButton = document.getElementById("convertButton");
+      const selectedFileText = document.getElementById("selectedFileText");
+      const errorText = document.getElementById("errorText");
+      const statusPill = document.getElementById("statusPill");
+      const progressBar = document.getElementById("progressBar");
+      const progressLabel = document.getElementById("progressLabel");
+      const progressPercent = document.getElementById("progressPercent");
+      const audioSection = document.getElementById("audioSection");
+      const audioPlayer = document.getElementById("audioPlayer");
+      const downloadLink = document.getElementById("downloadLink");
+      const metaNote = document.getElementById("metaNote");
+
+      let selectedFile = null;
+      let fakeProgressTimer = null;
+
+      function setError(message) {
+        if (!message) {
+          errorText.textContent = "";
+          errorText.classList.add("hidden");
+          return;
+        }
+        errorText.textContent = message;
+        errorText.classList.remove("hidden");
+      }
+
+      function setStatus(text) {
+        statusPill.textContent = text;
+      }
+
+      function setProgress(value, label) {
+        const clamped = Math.max(0, Math.min(100, value));
+        progressBar.style.width = clamped + "%";
+        progressPercent.textContent = clamped.toFixed(0) + "%";
+        if (label) {
+          progressLabel.textContent = label;
+        }
+      }
+
+      function resetPreview() {
+        audioSection.classList.add("hidden");
+        audioPlayer.src = "";
+        downloadLink.href = "#";
+        metaNote.textContent = "";
+      }
+
+      function enableControls(enabled) {
+        convertButton.disabled = !enabled || !selectedFile;
+        fileInput.disabled = !enabled;
+        dropzone.setAttribute("aria-disabled", String(!enabled));
+      }
+
+      function clearFakeProgress() {
+        if (fakeProgressTimer) {
+          clearInterval(fakeProgressTimer);
+          fakeProgressTimer = null;
+        }
+      }
+
+      function startFakeProgress() {
+        clearFakeProgress();
+        let current = 8;
+        setProgress(current, "Uploading & converting…");
+        fakeProgressTimer = setInterval(() => {
+          current += Math.random() * 6;
+          if (current >= 92) {
+            current = 92;
+            setProgress(current);
+            clearFakeProgress();
+          } else {
+            setProgress(current);
+          }
+        }, 260);
+      }
+
+      function handleFileSelect(file) {
+        if (!file) return;
+
+        const name = file.name || "";
+        const lower = name.toLowerCase();
+        if (!lower.endsWith(".m4a")) {
+          setError("Only .m4a files are allowed.");
+          selectedFile = null;
+          selectedFileText.textContent = "No file selected yet.";
+          enableControls(false);
+          return;
+        }
+
+        setError("");
+        selectedFile = file;
+        selectedFileText.textContent = `Selected: ${file.name} (${(file.size / (1024 * 1024)).toFixed(
+          2
+        )} MB)`;
+        enableControls(true);
+        resetPreview();
+        setStatus("Ready · click convert");
+        setProgress(0, "Ready for conversion");
+      }
+
+      dropzone.addEventListener("click", () => {
+        if (convertButton.disabled) {
+          fileInput.click();
+        } else {
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        handleFileSelect(file);
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          dropzone.classList.add("drag-over");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          dropzone.classList.remove("drag-over");
+        });
+      });
+
+      dropzone.addEventListener("drop", (event) => {
+        const dt = event.dataTransfer;
+        if (!dt || !dt.files || dt.files.length === 0) return;
+        const file = dt.files[0];
+        handleFileSelect(file);
+      });
+
+      convertButton.addEventListener("click", async () => {
+        if (!selectedFile) {
+          setError("Please select a .m4a file first.");
+          return;
+        }
+
+        setError("");
+        enableControls(false);
+        resetPreview();
+        setStatus("Running conversion…");
+        setProgress(0, "Uploading & converting…");
+        startFakeProgress();
+
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        formData.append("sample_rate", sampleRateEl.value);
+        formData.append("channels", channelsEl.value);
+        formData.append("normalize", normalizeEl.checked ? "true" : "false");
+
+        try {
+          const response = await fetch(apiBase + "/api/convert", {
+            method: "POST",
+            body: formData,
+          });
+
+          clearFakeProgress();
+
+          if (!response.ok) {
+            let detail = "Conversion failed.";
+            try {
+              const errorData = await response.json();
+              if (errorData && errorData.detail) {
+                detail = errorData.detail;
+              }
+            } catch (_) {}
+            setStatus("Error · see message");
+            setProgress(0, "Error");
+            setError(detail);
+            enableControls(true);
+            return;
+          }
+
+          const data = await response.json();
+          const downloadUrl = data.download_url;
+          const id = data.id;
+
+          if (!downloadUrl || !id) {
+            setStatus("Error · invalid response");
+            setProgress(0, "Error");
+            setError("Backend did not return a valid download URL.");
+            enableControls(true);
+            return;
+          }
+
+          setProgress(100, "Conversion complete");
+          setStatus("Done · preview & download");
+
+          audioPlayer.src = downloadUrl;
+          downloadLink.href = downloadUrl;
+          downloadLink.setAttribute("download", `conversion-${id}.wav`);
+          metaNote.textContent = `ID: ${id} · Sample rate: ${sampleRateEl.value} Hz · ${
+            channelsEl.value
+          }${normalizeEl.checked ? " · normalized" : ""}`;
+          audioSection.classList.remove("hidden");
+          enableControls(true);
+        } catch (error) {
+          clearFakeProgress();
+          console.error(error);
+          setStatus("Network error");
+          setProgress(0, "Network error");
+          setError("Network error while calling /api/convert. Check that the API is running.");
+          enableControls(true);
+        }
+      });
+
+      setProgress(0, "Waiting for upload…");
+    </script>
+  </body>
+  </html>

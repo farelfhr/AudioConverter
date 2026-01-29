@@ -1,0 +1,12 @@
+# Web framework
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+
+# Audio processing
+pydub==0.25.1
+
+# File upload (multipart/form-data)
+python-multipart==0.0.9
+
+# Utilities
+python-dotenv==1.0.1
